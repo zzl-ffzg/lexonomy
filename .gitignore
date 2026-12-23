@@ -12,3 +12,4 @@ website/config.js
 node_modules
 .vscode
 website/dist
+website/editor/package-lock.json
