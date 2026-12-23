@@ -1,6 +1,8 @@
 #!/usr/bin/python3
 
 from collections import defaultdict
+from email.message import EmailMessage
+from email.utils import formatdate, make_msgid
 import datetime
 import itertools
 import json
@@ -369,14 +371,42 @@ def getLinkDB():
 
 # SMTP
 def sendmail(mailTo: str, mailSubject: str, mailText: str):
-    if siteconfig["mailconfig"] and siteconfig["mailconfig"]["host"] and siteconfig["mailconfig"]["port"]:
-        if siteconfig["mailconfig"]["secure"]:
-            context = ssl.create_default_context()
-            server = smtplib.SMTP_SSL(siteconfig["mailconfig"]["host"], siteconfig["mailconfig"]["port"], context=context)
-        else:
-            server = smtplib.SMTP(siteconfig["mailconfig"]["host"], siteconfig["mailconfig"]["port"])
-        message = "Subject: " + mailSubject + "\n\n" + mailText
-        server.sendmail(siteconfig["mailconfig"]["from"], mailTo, message)
+    mailconfig = siteconfig.get("mailconfig") or {}
+    host = mailconfig.get("host")
+    port = mailconfig.get("port")
+    if not host or not port:
+        return
+
+    username = mailconfig.get("username")
+    password = mailconfig.get("password")
+    if bool(username) != bool(password):
+        raise ValueError("mailconfig must contain both username and password for SMTP authentication")
+
+    if mailconfig.get("secure"):
+        context = ssl.create_default_context()
+        server = smtplib.SMTP_SSL(host, port, context=context)
+    else:
+        server = smtplib.SMTP(host, port)
+
+    try:
+        if mailconfig.get("starttls"):
+            if mailconfig.get("secure"):
+                raise ValueError("mailconfig cannot enable both secure and starttls")
+            server.ehlo()
+            server.starttls(context=ssl.create_default_context())
+            server.ehlo()
+        if username:
+            server.login(username, password)
+
+        message = EmailMessage()
+        message["From"] = mailconfig["from"]
+        message["To"] = mailTo
+        message["Subject"] = mailSubject
+        message["Date"] = formatdate(localtime=False, usegmt=True)
+        message["Message-ID"] = make_msgid()
+        message.set_content(mailText)
+        server.send_message(message)
+    finally:
         server.quit()
 
 
