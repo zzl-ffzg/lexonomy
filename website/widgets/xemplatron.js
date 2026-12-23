@@ -135,7 +135,7 @@ Xemplatron.styles={ //the dimensions are ordered from innermost to outermost
   },
   interactivity: {
     "title": "Interactivity",
-    "xref": {toHtml: function(ly, html, n, isF, isL){return "<a class='xref' href=\"" + window.location.hash.split("?")[0] + "?s=" + encodeURIComponent(n.textContent) + "&m=substring\">"+html+"</a>"}, title: "Clickable cross-reference"},
+    "xref": {toHtml: function(ly, html, n, isF, isL){var id=n.getAttribute && n.getAttribute("id"); var match=window.location.hash.match(/^#\/([^\/?]+)/); var href=(id && match) ? "#/"+match[1]+"/"+encodeURIComponent(id) : window.location.hash.split("?")[0]+"?s="+encodeURIComponent(n.textContent)+"&m=substring"; return "<a class='xref' href=\"" + href + "\">"+html+"</a>"}, title: "Clickable cross-reference"},
     "xlink": {toHtml: function(ly, html, n, isF, isL){return "<a class='xlink' target='_blank' href='"+n.textContent.replace("'", "&apos;")+"'>"+n.textContent+"</a>"}, title: "External URL link"},
   },
   innerPunc: {

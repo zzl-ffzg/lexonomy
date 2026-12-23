@@ -783,7 +783,7 @@ def get_entry_html(dictDB: Connection, configs: Configs, xml: str, run_xslt: Any
         </script>"""
 
 def fixup_namespaces(xml: Tag):
-    xml.attrs['xmlns:lxnm'] = 'http://www.lexonomy.eu/'
+    xml.attrs['xmlns:lxnm'] = siteconfig['baseUrl']
 
 def get_entry_id(xml: Tag, dictDB: Connection, maybeID: Optional[int] = None) -> tuple[int, bool]:
     """
@@ -1262,7 +1262,8 @@ def presave_linkables(dictDB: Connection, configs: Configs, entryXml: Tag, entry
 
         identifierEscapes = split_template_string(linkref["identifier"]) # pre-process
         previewEscapes = split_template_string(linkref["preview"])
-        for el in entryXml.findAll(linkElement):
+        linkableElements = [entryXml] if entryXml.name == linkElement else entryXml.findAll(linkElement)
+        for el in linkableElements:
             identifier = eval_template_string(entryXml, el, linkref["identifier"], identifierEscapes)
             preview = eval_template_string(entryXml, el, linkref["preview"], previewEscapes)
             el.attrs["lxnm:linkable"] = identifier

@@ -22,7 +22,7 @@ Xrefs.linkBox=function(htmlID) {
   html += "Link this element to<br/>dictionary: ";
   html += "<select name='xrefdict' class='browser-default' style='display: inline-block; width: auto;' onchange='Xrefs.refreshLinks()'>";
   for (var dict in userDicts) {
-    if (userDicts[dict]["id"] != dictId && userDicts[dict]["hasLinks"]) {
+    if (userDicts[dict]["hasLinks"]) {
       html += "<option value='"+userDicts[dict]["id"]+"'>"+userDicts[dict]["title"]+"</option>";
     }
   }
