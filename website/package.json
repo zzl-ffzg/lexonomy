@@ -20,7 +20,8 @@
     "terser": "^5.12.1"
   },
   "scripts": {
-    "build": "npm run build:riot && npm run build:editor",
+    "build": "npm run build:html && npm run build:riot && npm run build:editor",
+    "build:html": "node scripts/build-html.js",
     "build:riot": "rollup -c && npm run build:riot:minify",
     "build:riot:minify": "npx terser dist/riot/bundle.js -c -m --source-map \"url='dist/riot/bundle.min.js.map'\" --output dist/riot/bundle.min.js",
     "build:editor": "npm run --prefix editor build ",

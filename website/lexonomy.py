@@ -59,6 +59,8 @@ if not cgi and len(sys.argv) > 1:
 # serve static files
 @route('/<path:re:(widgets|furniture|libs|index.*\.html|config\.js|img|js\/|css|docs|dist|version\.txt).*>')
 def server_static(path: str):
+    if path.startswith("index") and path.endswith(".html"):
+        return static_file(path, root="./dist/html")
     return static_file(path, root="./")
 
 # ignore trailing slashes, urldecode cookies
@@ -146,7 +148,7 @@ def authAdmin(func: Any):
 #homepage
 @get(siteconfig["rootPath"])
 def home():
-    return static_file("/index.html", root="./")
+    return static_file("/index.html", root="./dist/html")
 
 @get(siteconfig["rootPath"] + "siteconfigread.json")
 def lexonomyconfig():
